@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador WhatsApp - PraSaúde</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4A0E4E 0%, #2D1B69 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4A0E4E 0%, #2D1B69 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .product-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            background: #f8f9fa;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #4A0E4E;
+        }
+
+        .tab-button.acelera.active {
+            border-bottom-color: #7ED321;
+        }
+
+        .tab-button.eva.active {
+            border-bottom-color: #8B4B9C;
+        }
+
+        .tab-button:hover {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .product-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .acelera-logo {
+            margin-bottom: 20px;
+        }
+
+        .acelera-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #4A0E4E;
+            margin-bottom: 8px;
+        }
+
+        .fit-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #4A0E4E;
+            margin-top: 8px;
+        }
+
+        .green-bars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .bar {
+            width: 60px;
+            height: 10px;
+            background: #7ED321;
+            border-radius: 2px;
+            transform: skew(-20deg);
+        }
+
+        .eva-logo {
+            margin-bottom: 20px;
+        }
+
+        .eva-text {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #8B4B9C;
+            margin-bottom: 5px;
+        }
+
+        .skin-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #8B4B9C;
+            font-style: italic;
+        }
+
+        .eva-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #4A0E4E;
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px var(--primary-color-alpha);
+        }
+
+        .acelera-theme {
+            --primary-color: #7ED321;
+            --primary-color-alpha: rgba(126, 211, 33, 0.3);
+        }
+
+        .eva-theme {
+            --primary-color: #8B4B9C;
+            --primary-color-alpha: rgba(139, 75, 156, 0.3);
+        }
+
+        .generate-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-color-dark));
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin: 20px 0;
+            transition: transform 0.3s;
+        }
+
+        .acelera-theme .generate-button {
+            --primary-color-dark: #6CBE1A;
+        }
+
+        .eva-theme .generate-button {
+            --primary-color-dark: #7A4089;
+        }
+
+        .generate-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .message-preview {
+            background: linear-gradient(135deg, #E8D5F2 0%, #D4C4E6 100%) !important;
+            color: #333 !important;
+            padding: 25px;
+            border-radius: 15px;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            white-space: pre-line;
+            border: 3px solid #9B70B7 !important;
+            box-shadow: 0 8px 25px rgba(155, 112, 183, 0.4);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .copy-btn, .whatsapp-btn, .image-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .copy-btn {
+            background: #4A0E4E;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background: #2D1B69;
+            transform: scale(1.02);
+        }
+
+        .whatsapp-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .whatsapp-btn:hover {
+            background: var(--primary-color-dark);
+            transform: scale(1.02);
+        }
+
+        .image-btn {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .image-btn:hover {
+            background: #E55A2B;
+            transform: scale(1.02);
+        }
+
+        .success-alert {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .phone-input {
+            position: relative;
+        }
+
+        .phone-prefix {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: bold;
+        }
+
+        .phone-input input {
+            padding-left: 60px;
+        }
+
+        .image-preview {
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .canvas-container {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .form-container {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .acelera-text, .fit-text, .eva-text {
+                font-size: 2rem;
+                letter-spacing: 2px;
+            }
+
+            .skin-text {
+                font-size: 1.5rem;
+            }
+
+            .bar {
+                width: 40px;
+                height: 8px;
+            }
+
+            .product-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">PraSaúde</div>
+            <div class="header-subtitle">Gerador de Mensagens WhatsApp</div>
+        </div>
+
+        <div class="product-tabs">
+            <button class="tab-button acelera active" onclick="switchTab('acelera')">
+                🌱 ACELERA FIT
+            </button>
+            <button class="tab-button eva" onclick="switchTab('eva')">
+                ✨ EVA SKIN
+            </button>
+        </div>
+
+        <!-- ABA ACELERA FIT -->
+        <div id="acelera-tab" class="tab-content active acelera-theme">
+            <div class="form-container">
+                <div class="product-header">
+                    <div class="acelera-logo">
+                        <div class="acelera-text">ACELERA</div>
+                        <div class="green-bars">
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                        </div>
+                        <div class="fit-text">FIT</div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <h3>📋 Instruções:</h3>
+                    <p><strong>1.</strong> Digite o nome do cliente<br>
+                    <strong>2.</strong> Insira o WhatsApp do cliente<br>
+                    <strong>3.</strong> Digite o código de rastreio<br>
+                    <strong>4.</strong> Clique em "Gerar Mensagem"<br>
+                    <strong>5.</strong> Envie direto para o cliente!</p>
+                </div>
+
+                <div class="input-group">
+                    <label>👤 Nome do Cliente:</label>
+                    <input type="text" id="nomeClienteAcelera" placeholder="Ex: Maria Silva">
+                </div>
+
+                <div class="input-group">
+                    <label>📱 WhatsApp do Cliente:</label>
+                    <div class="phone-input">
+                        <span class="phone-prefix">+55</span>
+                        <input type="text" id="whatsappClienteAcelera" placeholder="11999999999" maxlength="11">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>📦 Código de Rastreio:</label>
+                    <input type="text" id="codigoRastreioAcelera" placeholder="Ex: AB476318934BR">
+                </div>
+
+                <button class="generate-button" onclick="gerarMensagemAcelera()">
+                    🚀 GERAR MENSAGEM
+                </button>
+
+                <div class="result-section" id="resultSectionAcelera">
+                    <h3 style="color: #4A0E4E; margin-bottom: 15px;">📱 Mensagem Gerada:</h3>
+                    <div class="message-preview" id="mensagemPreviewAcelera"></div>
+                    
+                    <div class="action-buttons">
+                        <button class="copy-btn" onclick="copiarMensagem('acelera')">
+                            📋 COPIAR MENSAGEM
+                        </button>
+                        <a class="whatsapp-btn" id="linkWhatsAppAcelera" href="#" target="_blank">
+                            📱 ENVIAR PARA CLIENTE
+                        </a>
+                        <button class="image-btn" onclick="gerarImagemCodigo('acelera')">
+                            🖼️ GERAR IMAGEM DO CÓDIGO
+                        </button>
+                    </div>
+
+                    <div class="success-alert" id="alertaSucessoAcelera">
+                        ✅ Mensagem copiada com sucesso!
+                    </div>
+
+                    <div class="image-preview" id="imagePreviewAcelera">
+                        <h3 style="color: #4A0E4E; margin-bottom: 15px;">🖼️ Imagem do Código:</h3>
+                        <img id="codigoImagemAcelera" src="" alt="Código de Rastreio">
+                        <br><br>
+                        <button class="image-btn" onclick="baixarImagem('acelera')">
+                            💾 BAIXAR IMAGEM
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA EVA SKIN -->
+        <div id="eva-tab" class="tab-content eva-theme">
+            <div class="form-container">
+                <div class="product-header">
+                    <div class="eva-logo">
+                        <div class="eva-text">Eva<span class="skin-text">Skin</span></div>
+                        <div class="eva-subtitle">Beleza que vem de dentro</div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <h3>📋 Instruções:</h3>
+                    <p><strong>1.</strong> Digite o nome da cliente<br>
+                    <strong>2.</strong> Insira o WhatsApp da cliente<br>
+                    <strong>3.</strong> Digite o código de rastreio<br>
+                    <strong>4.</strong> Clique em "Gerar Mensagem"<br>
+                    <strong>5.</strong> Envie direto para a cliente!</p>
+                </div>
+
+                <div class="input-group">
+                    <label>👤 Nome da Cliente:</label>
+                    <input type="text" id="nomeClienteEva" placeholder="Ex: Maria Silva">
+                </div>
+
+                <div class="input-group">
+                    <label>📱 WhatsApp da Cliente:</label>
+                    <div class="phone-input">
+                        <span class="phone-prefix">+55</span>
+                        <input type="text" id="whatsappClienteEva" placeholder="11999999999" maxlength="11">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>📦 Código de Rastreio:</label>
+                    <input type="text" id="codigoRastreioEva" placeholder="Ex: AB476318934BR">
+                </div>
+
+                <button class="generate-button" onclick="gerarMensagemEva()">
+                    ✨ GERAR MENSAGEM
+                </button>
+
+                <div class="result-section" id="resultSectionEva">
+                    <h3 style="color: #4A0E4E; margin-bottom: 15px;">📱 Mensagem Gerada:</h3>
+                    <div class="message-preview" id="mensagemPreviewEva"></div>
+                    
+                    <div class="action-buttons">
+                        <button class="copy-btn" onclick="copiarMensagem('eva')">
+                            📋 COPIAR MENSAGEM
+                        </button>
+                        <a class="whatsapp-btn" id="linkWhatsAppEva" href="#" target="_blank">
+                            📱 ENVIAR PARA CLIENTE
+                        </a>
+                        <button class="image-btn" onclick="gerarImagemCodigo('eva')">
+                            🖼️ GERAR IMAGEM DO CÓDIGO
+                        </button>
+                    </div>
+
+                    <div class="success-alert" id="alertaSucessoEva">
+                        ✅ Mensagem copiada com sucesso!
+                    </div>
+
+                    <div class="image-preview" id="imagePreviewEva">
+                        <h3 style="color: #4A0E4E; margin-bottom: 15px;">🖼️ Imagem do Código:</h3>
+                        <img id="codigoImagemEva" src="" alt="Código de Rastreio">
+                        <br><br>
+                        <button class="image-btn" onclick="baixarImagem('eva')">
+                            💾 BAIXAR IMAGEM
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="codigoCanvasAcelera" width="800" height="400"></canvas>
+        <canvas id="codigoCanvasEva" width="800" height="400"></canvas>
+    </div>
+
+    <script>
+        let currentTab = 'acelera';
+        let mensagemCompleta = '';
+        let codigoAtual = '';
+        let nomeAtual = '';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            document.querySelector(`.tab-button.${tab}`).classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            // Hide results when switching tabs
+            document.getElementById(`resultSection${tab === 'acelera' ? 'Acelera' : 'Eva'}`).style.display = 'none';
+        }
+
+        function gerarMensagemAcelera() {
+            const nome = document.getElementById('nomeClienteAcelera').value.trim();
+            const whatsapp = document.getElementById('whatsappClienteAcelera').value.trim();
+            const codigo = document.getElementById('codigoRastreioAcelera').value.trim();
+
+            if (!validarInputs(nome, whatsapp, codigo, 'acelera')) return;
+
+            const numeroLimpo = whatsapp.replace(/\D/g, '');
+            codigoAtual = codigo.replace(/\s/g, '');
+            nomeAtual = nome;
+
+            mensagemCompleta = `🌱 **ACELERA FIT informa:**
+Olá, **${nome}**! 🚀 Seu pedido **ACELERA FIT + KIT PLANNER** já foi enviado!
+🔑 **Código de rastreio:** ${codigoAtual}
+👉 Acompanhe sua entrega aqui: https://rastreamento.correios.com.br
+✨ Este kit foi pensado para você ganhar **energia, foco e organização** no dia a dia.
+📞 Qualquer dúvida, fale com nossa equipe:
+📧 **sac@prasaude.com.br**
+📱 **(19) 97172-3858**
+Obrigado por confiar na **ACELERA FIT**. Seu próximo nível já está a caminho! 💚`;
+
+            mostrarResultado('acelera', mensagemCompleta, numeroLimpo);
+        }
+
+        function gerarMensagemEva() {
+            const nome = document.getElementById('nomeClienteEva').value.trim();
+            const whatsapp = document.getElementById('whatsappClienteEva').value.trim();
+            const codigo = document.getElementById('codigoRastreioEva').value.trim();
+
+            if (!validarInputs(nome, whatsapp, codigo, 'eva')) return;
+
+            const numeroLimpo = whatsapp.replace(/\D/g, '');
+            codigoAtual = codigo.replace(/\s/g, '');
+            nomeAtual = nome;
+
+            mensagemCompleta = `✨ **EVA SKIN informa:**
+Olá, **${nome}**! 🌸 Seu **EVA SKIN** já foi enviado!
+🔑 **Código de rastreio:** ${codigoAtual}
+👉 Acompanhe sua entrega aqui: https://rastreamento.correios.com.br
+💜 **EVA SKIN** com Ácido Hialurônico, Colágeno Hidrolisado e Trans-Resveratrol para sua pele radiante!
+✨ A beleza que vem de dentro, agora está a caminho!
+📞 Qualquer dúvida, fale com nossa equipe:
+📧 **sac@prasaude.com.br**
+📱 **(19) 97172-3858**
+Obrigado por confiar na **PraSaúde**. Sua pele mais bonita já está a caminho! 💜`;
+
+            mostrarResultado('eva', mensagemCompleta, numeroLimpo);
+        }
+
+        function validarInputs(nome, whatsapp, codigo, produto) {
+            if (!nome) {
+                alert('⚠️ Por favor, digite o nome do cliente!');
+                document.getElementById(`nomeCliente${produto === 'acelera' ? 'Acelera' : 'Eva'}`).focus();
+                return false;
+            }
+
+            if (!whatsapp) {
+                alert('⚠️ Por favor, digite o WhatsApp do cliente!');
+                document.getElementById(`whatsappCliente${produto === 'acelera' ? 'Acelera' : 'Eva'}`).focus();
+                return false;
+            }
+
+            if (!codigo) {
+                alert('⚠️ Por favor, digite o código de rastreio!');
+                document.getElementById(`codigoRastreio${produto === 'acelera' ? 'Acelera' : 'Eva'}`).focus();
+                return false;
+            }
+
+            const numeroLimpo = whatsapp.replace(/\D/g, '');
+            if (numeroLimpo.length !== 11) {
+                alert('⚠️ Digite um WhatsApp válido com DDD (11 números)!\nExemplo: 11999999999');
+                document.getElementById(`whatsappCliente${produto === 'acelera' ? 'Acelera' : 'Eva'}`).focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        function mostrarResultado(produto, mensagem, numeroLimpo) {
+            const produtoCapital = produto === 'acelera' ? 'Acelera' : 'Eva';
+            
+            document.getElementById(`mensagemPreview${produtoCapital}`).textContent = mensagem;
+            document.getElementById(`resultSection${produtoCapital}`).style.display = 'block';
+            document.getElementById(`imagePreview${produtoCapital}`).style.display = 'none';
+
+            const mensagemWhatsApp = encodeURIComponent(mensagem);
+            document.getElementById(`linkWhatsApp${produtoCapital}`).href = `https://wa.me/55${numeroLimpo}?text=${mensagemWhatsApp}`;
+
+            document.getElementById(`resultSection${produtoCapital}`).scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        function gerarImagemCodigo(produto) {
+            if (!codigoAtual) {
+                alert('⚠️ Primeiro gere uma mensagem!');
+                return;
+            }
+
+            const produtoCapital = produto === 'acelera' ? 'Acelera' : 'Eva';
+            const canvas = document.getElementById(`codigoCanvas${produtoCapital}`);
+            const ctx = canvas.getContext('2d');
+
+            // Limpar canvas
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, 800, 400);
+
+            if (produto === 'acelera') {
+                desenharImagemAcelera(ctx);
+            } else {
+                desenharImagemEva(ctx);
+            }
+
+            // Converter canvas para imagem
+            const imageData = canvas.toDataURL('image/png');
+            document.getElementById(`codigoImagem${produtoCapital}`).src = imageData;
+            document.getElementById(`imagePreview${produtoCapital}`).style.display = 'block';
+
+            document.getElementById(`imagePreview${produtoCapital}`).scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        function desenharImagemAcelera(ctx) {
+            // Gradiente de fundo
+            const gradient = ctx.createLinearGradient(0, 0, 800, 400);
+            gradient.addColorStop(0, '#4A0E4E');
+            gradient.addColorStop(1, '#2D1B69');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 800, 400);
+
+            // Fundo branco central
+            ctx.fillStyle = '#FFFFFF';
+            ctx.roundRect(50, 50, 700, 300, 20);
+            ctx.fill();
+
+            // Logo ACELERA FIT
+            ctx.fillStyle = '#4A0E4E';
+            ctx.font = 'bold 36px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('ACELERA', 400, 120);
+
+            // Barras verdes
+            ctx.fillStyle = '#7ED321';
+            for (let i = 0; i < 4; i++) {
+                const x = 320 + (i * 20);
+                ctx.save();
+                ctx.translate(x, 135);
+                ctx.transform(1, 0, -0.3, 1, 0, 0);
+                ctx.fillRect(0, 0, 15, 8);
+                ctx.restore();
+            }
+
+            ctx.fillStyle = '#4A0E4E';
+            ctx.fillText('FIT', 400, 170);
+
+            finalizarImagem(ctx);
+        }
+
+        function desenharImagemEva(ctx) {
+            // Gradiente de fundo roxo
+            const gradient = ctx.createLinearGradient(0, 0, 800, 400);
+            gradient.addColorStop(0, '#8B4B9C');
+            gradient.addColorStop(1, '#6A3775');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 800, 400);
+
+            // Fundo branco central
+            ctx.fillStyle = '#FFFFFF';
+            ctx.roundRect(50, 50, 700, 300, 20);
+            ctx.fill();
+
+            // Logo EVA SKIN
+            ctx.fillStyle = '#8B4B9C';
+            ctx.font = 'bold 42px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Eva', 350, 130);
+            
+            ctx.font = 'bold italic 32px Arial';
+            ctx.fillText('Skin', 450, 130);
+
+            // Subtítulo
+            ctx.fillStyle = '#666666';
+            ctx.font = '18px Arial';
+            ctx.fillText('Beleza que vem de dentro', 400, 155);
+
+            finalizarImagem(ctx);
+        }
+
+        function finalizarImagem(ctx) {
+            // Linha separadora
+            ctx.strokeStyle = currentTab === 'acelera' ? '#7ED321' : '#8B4B9C';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(100, 190);
+            ctx.lineTo(700, 190);
+            ctx.stroke();
+
+            // Título "Código de Rastreio"
+            ctx.fillStyle = '#4A0E4E';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('CÓDIGO DE RASTREIO', 400, 225);
+
+            // Código principal
+            ctx.fillStyle = '#2D1B69';
+            ctx.font = 'bold 32px monospace';
+            ctx.fillText(codigoAtual, 400, 270);
+
+            // Nome do cliente
+            if (nomeAtual) {
+                ctx.fillStyle = '#666666';
+                ctx.font = '18px Arial';
+                ctx.fillText(`Para: ${nomeAtual}`, 400, 300);
+            }
+
+            // Link dos correios
+            ctx.fillStyle = currentTab === 'acelera' ? '#7ED321' : '#8B4B9C';
+            ctx.font = '16px Arial';
+            ctx.fillText('rastreamento.correios.com.br', 400, 330);
+        }
+
+        // Função para desenhar retângulos com cantos arredondados
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+            if (w < 2 * r) r = w / 2;
+            if (h < 2 * r) r = h / 2;
+            this.beginPath();
+            this.moveTo(x+r, y);
+            this.arcTo(x+w, y,   x+w, y+h, r);
+            this.arcTo(x+w, y+h, x,   y+h, r);
+            this.arcTo(x,   y+h, x,   y,   r);
+            this.arcTo(x,   y,   x+w, y,   r);
+            this.closePath();
+            return this;
+        }
+
+        function baixarImagem(produto) {
+            if (!codigoAtual) {
+                alert('⚠️ Primeiro gere uma imagem!');
+                return;
+            }
+
+            const produtoCapital = produto === 'acelera' ? 'Acelera' : 'Eva';
+            const canvas = document.getElementById(`codigoCanvas${produtoCapital}`);
+            
+            try {
+                canvas.toBlob(function(blob) {
+                    if (blob) {
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = `codigo_rastreio_${produto}_${codigoAtual}.png`;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(url);
+                        
+                        mostrarFeedbackDownload('✅ Imagem baixada com sucesso!', produto);
+                    } else {
+                        baixarImagemFallback(produto);
+                    }
+                }, 'image/png');
+            } catch (error) {
+                console.error('Erro ao baixar imagem:', error);
+                baixarImagemFallback(produto);
+            }
+        }
+
+        function baixarImagemFallback(produto) {
+            const produtoCapital = produto === 'acelera' ? 'Acelera' : 'Eva';
+            const canvas = document.getElementById(`codigoCanvas${produtoCapital}`);
+            const dataURL = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = dataURL;
+            link.download = `codigo_rastreio_${produto}_${codigoAtual}.png`;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            mostrarFeedbackDownload('✅ Imagem baixada com sucesso!', produto);
+        }
+
+        function copiarMensagem(produto) {
+            if (!mensagemCompleta) {
+                alert('⚠️ Primeiro gere uma mensagem!');
+                return;
+            }
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(mensagemCompleta).then(function() {
+                    mostrarSucesso(produto);
+                }).catch(function() {
+                    copiarFallback(produto);
+                });
+            } else {
+                copiarFallback(produto);
+            }
+        }
+
+        function copiarFallback(produto) {
+            const textarea = document.createElement('textarea');
+            textarea.value = mensagemCompleta;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            mostrarSucesso(produto);
+        }
+
+        function mostrarSucesso(produto) {
+            const produtoCapital = produto === 'acelera' ? 'Acelera' : 'Eva';
+            const alerta = document.getElementById(`alertaSucesso${produtoCapital}`);
+            alerta.style.display = 'block';
+            setTimeout(function() {
+                alerta.style.display = 'none';
+            }, 3000);
+        }
+
+        function mostrarFeedbackDownload(mensagem, produto) {
+            const produtoCapital = produto === 'acelera' ? 'Acelera' : 'Eva';
+            let alerta = document.getElementById(`alertaSucesso${produtoCapital}`);
+            const textoOriginal = alerta.textContent;
+            
+            alerta.textContent = mensagem;
+            alerta.style.display = 'block';
+            alerta.style.background = '#d4edda';
+            alerta.style.color = '#155724';
+            
+            setTimeout(function() {
+                alerta.style.display = 'none';
+                alerta.textContent = textoOriginal;
+            }, 3000);
+        }
+
+        // Event listeners para formatação automática do WhatsApp
+        document.getElementById('whatsappClienteAcelera').addEventListener('input', function(e) {
+            formatarWhatsApp(e);
+        });
+
+        document.getElementById('whatsappClienteEva').addEventListener('input', function(e) {
+            formatarWhatsApp(e);
+        });
+
+        function formatarWhatsApp(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+            if (valor.length > 11) valor = valor.slice(0, 11);
+            e.target.value = valor;
+        }
+
+        // Event listeners para navegação com Enter - ACELERA
+        document.getElementById('nomeClienteAcelera').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('whatsappClienteAcelera').focus();
+            }
+        });
+
+        document.getElementById('whatsappClienteAcelera').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('codigoRastreioAcelera').focus();
+            }
+        });
+
+        document.getElementById('codigoRastreioAcelera').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                gerarMensagemAcelera();
+            }
+        });
+
+        // Event listeners para navegação com Enter - EVA
+        document.getElementById('nomeClienteEva').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('whatsappClienteEva').focus();
+            }
+        });
+
+        document.getElementById('whatsappClienteEva').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('codigoRastreioEva').focus();
+            }
+        });
+
+        document.getElementById('codigoRastreioEva').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                gerarMensagemEva();
+            }
+        });
+    </script>
+</body>
+</html>
